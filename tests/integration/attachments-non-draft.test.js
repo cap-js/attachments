@@ -512,7 +512,7 @@ describe("Tests for uploading/deleting and fetching attachments through API call
         })
       })
     const originalKind = cds.env.requires.attachments.kind
-    cds.env.requires.attachments.kind = "aws-s3"
+    cds.env.requires.attachments.kind = "standard"
 
     try {
       const { Readable } = require("stream")
