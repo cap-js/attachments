@@ -406,6 +406,7 @@ class AttachmentsService extends cds.Service {
     return columns
   }
 
+  /** @returns {Array} Always returns an array — empty if the path is not found, wrapped in [] if the resolved value is not already an array. */
   traverseDataByPath(root, path) {
     let current = root
     for (let i = 0; i < path.length; i++) {
@@ -418,7 +419,8 @@ class AttachmentsService extends cds.Service {
       if (!current || !(part in current)) return []
       current = current[part]
     }
-    return current
+    if (!current) return []
+    return Array.isArray(current) ? current : [current]
   }
 
   traverseDataByPathStrict(root, path) {
@@ -448,7 +450,7 @@ class AttachmentsService extends cds.Service {
     const result = []
     for (const path of compositions) {
       const entityTarget = traverseEntity(parentTarget, path)
-      const attachments = this.traverseDataByPath(active, path) || []
+      const attachments = this.traverseDataByPath(active, path)
       result.push(
         ...attachments
           .filter((a) => a.url)
@@ -502,10 +504,8 @@ class AttachmentsService extends cds.Service {
 
     const attachmentsToDelete = []
     for (const attachmentsComp of attachmentCompositions) {
-      const activeAttachments =
-        this.traverseDataByPath(active, attachmentsComp) || []
-      const draftAttachments =
-        this.traverseDataByPath(draft, attachmentsComp) || []
+      const activeAttachments = this.traverseDataByPath(active, attachmentsComp)
+      const draftAttachments = this.traverseDataByPath(draft, attachmentsComp)
       const draftAttachmentIDs = new Set(draftAttachments.map((a) => a.ID))
       const entityTarget = traverseEntity(req.target, attachmentsComp)
 
@@ -637,7 +637,7 @@ class AttachmentsService extends cds.Service {
             for (const comp of attachmentCompositions) {
               const incoming = this.traverseDataByPathStrict(req.data, comp)
               if (!Array.isArray(incoming)) continue
-              const existing = this.traverseDataByPath(active, comp) || []
+              const existing = this.traverseDataByPath(active, comp)
               const incomingIDs = new Set(incoming.map((a) => a.ID))
               const entityTarget = traverseEntity(req.target, comp)
               attachmentsToDelete.push(
