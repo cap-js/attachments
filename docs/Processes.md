@@ -27,7 +27,7 @@ sequenceDiagram
     participant AS as Attachment Service
     participant PS as Persistence Service
 
-    User->>H: POST / Deep Insert
+    User->>H: POST
     H->>AS: put(target, data)
     AS-->>H: return
     H->>PS: Store entity row (with url, no content)
@@ -36,7 +36,8 @@ sequenceDiagram
 ```
 
 The handler is registered on the `CREATE` event of every `ApplicationService` that has attachment
-entities. It calls `AttachmentService.put()` with the attachment data, which includes the content
+entities. It fires when the attachment entity is the direct target of a `POST` request. It calls
+`AttachmentService.put()` with the attachment data, which includes the content
 stream and the generated URL (used as the object store key). The attachment service uploads
 the content to storage. The entity row is then persisted by the CAP framework with the `url` field
 set but no `content` stored in the DB (for object store backends).
@@ -53,7 +54,7 @@ sequenceDiagram
     participant AS as Attachment Service
     participant PS as Persistence Service
 
-    User->>H: POST / Deep Insert
+    User->>H: POST
     H->>AS: put(target, data)
     AS-->>H: return
     H->>PS: Store entity row
