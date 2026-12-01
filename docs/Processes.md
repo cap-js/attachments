@@ -240,8 +240,9 @@ The attachment entity has a `status` field indicating the scan status. The defau
 ### Scan Flow
 
 After content is uploaded, `AttachmentService.put()` emits a `ScanAttachmentsFile` event on the
-malware scanner service. Because the malware scanner is an outboxed service, the scan is triggered
-asynchronously after the current transaction closes.
+malware scanner service using fire-and-forget (`emit`). The malware scanner service is not
+outboxed; the scan runs asynchronously after the current transaction closes because the emit is
+non-blocking, not because of transactional outbox delivery.
 
 The malware scanner sets the status to `Scanning`, fetches the content via
 `AttachmentService.get()`, and streams it to the external SAP Malware Scanning Service. On
