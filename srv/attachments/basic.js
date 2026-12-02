@@ -325,10 +325,12 @@ class AttachmentsService extends cds.Service {
     const result = await SELECT.from(Attachments, key).columns([
       "status",
       "lastScan",
+      "url",
     ])
     return {
       status: result?.status,
       lastScan: result?.lastScan,
+      url: result?.url,
     }
   }
 
