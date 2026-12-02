@@ -344,6 +344,7 @@ describe("AttachmentDownloadRejected event", () => {
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
+      url: cds.utils.uuid(),
     })
 
     const attachmentId = cds.utils.uuid()
@@ -384,6 +385,7 @@ describe("AttachmentDownloadRejected event", () => {
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
       status: "Clean",
       lastScan: new Date().toISOString(),
+      url: cds.utils.uuid(),
     })
 
     const attachmentId = cds.utils.uuid()
@@ -412,6 +414,7 @@ describe("AttachmentDownloadRejected event", () => {
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
+      url: cds.utils.uuid(),
     })
 
     const attachmentId = cds.utils.uuid()
@@ -443,6 +446,7 @@ describe("AttachmentDownloadRejected event", () => {
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
+      url: cds.utils.uuid(),
     })
 
     const attachmentId = cds.utils.uuid()
@@ -476,6 +480,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
       status: "Unscanned",
       lastScan: null,
+      url: cds.utils.uuid(),
     })
 
     const attachmentId = cds.utils.uuid()
@@ -509,6 +514,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
       status: "Unscanned",
       lastScan: null,
+      url: cds.utils.uuid(),
     })
 
     const attachmentId = cds.utils.uuid()
@@ -536,6 +542,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
       status: "Unscanned",
       lastScan: null,
+      url: cds.utils.uuid(),
     })
 
     const attachmentId = cds.utils.uuid()
@@ -576,6 +583,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
       status: "Unscanned",
       lastScan: null,
+      url: cds.utils.uuid(),
     })
 
     let spawnedFn
