@@ -45,6 +45,10 @@ set but no `content` stored in the DB (for object store backends).
 For the DB backend the flow is identical except the content is written into the `content` column of
 the attachment entity row rather than to an external store.
 
+> **Note:** A second create path exists for deep inserts, where attachments arrive embedded in a
+> parent entity's payload (e.g. `POST /Orders` with inline attachments). That path is handled by a
+> DB-level `INSERT` handler and is not described here.
+
 ### Error
 
 ```mermaid
@@ -149,13 +153,12 @@ rolled back.
 Attachments are draft-enabled. This means that attachments can be created, updated, and deleted
 in draft mode.
 
-In draft mode, attachment rows are written to the draft shadow table. Content is always stored in
-the draft shadow table (DB) during draft editing, regardless of the configured storage backend.
-For object store backends, content is moved from the draft shadow table to external storage when
-the draft is activated.
-
-This is a fundamental difference from the Java implementation, where content is written directly
-to the final storage backend even during draft editing.
+When a user presses "Add" in the attachments table, a `NEW` event creates a draft attachment row
+in the draft shadow table. At this point no content has been uploaded yet; the row is initialised
+with a pre-generated URL that will later serve as the object store key. When the user selects a
+file, the content is uploaded via a `PUT /content` request, which triggers the `PUT`/`UPDATE`
+handler and writes the content directly to the configured storage backend — the draft shadow table
+for the DB backend, or external storage for object store backends.
 
 ### Activate Draft
 
