@@ -116,8 +116,8 @@ describe("scan-status gate for /content and /content/$value", () => {
     const attachmentId = cds.utils.uuid()
 
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
-      status: "Unscanned",
-      lastScan: null,
+      status: "Clean",
+      lastScan: new Date().toISOString(),
       url: null,
     })
 
@@ -134,5 +134,37 @@ describe("scan-status gate for /content and /content/$value", () => {
 
     await require("../../lib/generic-handlers").validateAttachment(req)
     expect(req.reject).toHaveBeenCalledWith(404, "AttachmentContentNotUploaded")
+  })
+
+  it("GET /content on infected attachment whose content was deleted returns 403, not 404", async () => {
+    const target = cds.model.definitions["AdminService.Incidents.attachments"]
+    const attachmentId = cds.utils.uuid()
+
+    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+      status: "Infected",
+      lastScan: new Date().toISOString(),
+      url: null,
+    })
+
+    const req = {
+      target,
+      data: { ID: attachmentId },
+      req: {
+        url: "/odata/v4/admin/Incidents/attachments/content",
+        ip: "127.0.0.1",
+        headers: {},
+      },
+      query: { SELECT: { columns: [] } },
+      params: [{ ID: attachmentId }],
+      reject: jest.fn(),
+    }
+
+    cds.env.requires.attachments = { scan: true }
+
+    await require("../../lib/generic-handlers").validateAttachment(req)
+    expect(req.reject).toHaveBeenCalledWith(
+      403,
+      "UnableToDownloadAttachmentScanStatusNotClean",
+    )
   })
 })
