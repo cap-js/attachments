@@ -22,7 +22,6 @@ beforeEach(() => {
 
   attachmentsSvc = {
     emit: jest.fn().mockResolvedValue(undefined),
-    getStatus: jest.fn(),
   }
   malwareScannerSvc = {
     updateStatus: jest.fn().mockResolvedValue(undefined),
@@ -341,7 +340,7 @@ describe("AttachmentDownloadRejected event", () => {
   it("should emit when download is rejected due to non-clean scan status", async () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
       url: cds.utils.uuid(),
@@ -382,7 +381,7 @@ describe("AttachmentDownloadRejected event", () => {
   it("should not emit when scan status is Clean", async () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Clean",
       lastScan: new Date().toISOString(),
       url: cds.utils.uuid(),
@@ -411,7 +410,7 @@ describe("AttachmentDownloadRejected event", () => {
 
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
       url: cds.utils.uuid(),
@@ -443,7 +442,7 @@ describe("AttachmentDownloadRejected event", () => {
   it("should emit via cds.spawn to survive req.reject transaction rollback", async () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
       url: cds.utils.uuid(),
@@ -477,7 +476,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
   it("should trigger rescan when status is Unscanned", async () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Unscanned",
       lastScan: null,
       url: cds.utils.uuid(),
@@ -511,7 +510,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
   it("should not trigger rescan when scan is disabled", async () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Unscanned",
       lastScan: null,
       url: cds.utils.uuid(),
@@ -539,7 +538,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
   it("should not write status on the request path, but spawn the scan and throw 202 (attachments entity)", async () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Unscanned",
       lastScan: null,
       url: cds.utils.uuid(),
@@ -580,7 +579,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
   it("should spawn the ScanAttachmentsFile event with the correct payload", async () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Unscanned",
       lastScan: null,
       url: cds.utils.uuid(),

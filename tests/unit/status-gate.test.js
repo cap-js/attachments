@@ -16,7 +16,6 @@ beforeEach(() => {
 
   attachmentsSvc = {
     emit: jest.fn().mockResolvedValue(undefined),
-    getStatus: jest.fn(),
   }
   originalConnectTo = cds.connect.to
   cds.connect.to = jest.fn().mockImplementation((name) => {
@@ -49,7 +48,7 @@ describe("scan-status gate for /content and /content/$value", () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
     const attachmentId = cds.utils.uuid()
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
       url: cds.utils.uuid(),
@@ -115,7 +114,7 @@ describe("scan-status gate for /content and /content/$value", () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
     const attachmentId = cds.utils.uuid()
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Clean",
       lastScan: new Date().toISOString(),
       url: null,
@@ -140,7 +139,7 @@ describe("scan-status gate for /content and /content/$value", () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
     const attachmentId = cds.utils.uuid()
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
       url: null,
