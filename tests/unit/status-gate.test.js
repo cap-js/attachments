@@ -16,7 +16,6 @@ beforeEach(() => {
 
   attachmentsSvc = {
     emit: jest.fn().mockResolvedValue(undefined),
-    getStatus: jest.fn(),
   }
   originalConnectTo = cds.connect.to
   cds.connect.to = jest.fn().mockImplementation((name) => {
@@ -49,9 +48,10 @@ describe("scan-status gate for /content and /content/$value", () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
     const attachmentId = cds.utils.uuid()
 
-    attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
+    jest.spyOn(cds.db, "run").mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
+      url: cds.utils.uuid(),
     })
 
     const req = {
@@ -104,6 +104,63 @@ describe("scan-status gate for /content and /content/$value", () => {
     // After fix: isContentRequest returns true, getScanInfo is called.
     // Since target is AdminService.Incidents.attachments (isAttachmentsEntity=true),
     // getStatus will be called and rejection will happen.
+    expect(req.reject).toHaveBeenCalledWith(
+      403,
+      "UnableToDownloadAttachmentScanStatusNotClean",
+    )
+  })
+
+  it("GET /content on attachment with no content uploaded returns 404 with AttachmentContentNotUploaded", async () => {
+    const target = cds.model.definitions["AdminService.Incidents.attachments"]
+    const attachmentId = cds.utils.uuid()
+
+    jest.spyOn(cds.db, "run").mockResolvedValue({
+      status: "Clean",
+      lastScan: new Date().toISOString(),
+      url: null,
+    })
+
+    const req = {
+      target,
+      data: { ID: attachmentId },
+      req: { url: "/odata/v4/admin/Incidents/attachments/content" },
+      query: { SELECT: { columns: [] } },
+      params: [{ ID: attachmentId }],
+      reject: jest.fn(),
+    }
+
+    cds.env.requires.attachments = { scan: true }
+
+    await require("../../lib/generic-handlers").validateAttachment(req)
+    expect(req.reject).toHaveBeenCalledWith(404, "AttachmentContentNotUploaded")
+  })
+
+  it("GET /content on infected attachment whose content was deleted returns 403, not 404", async () => {
+    const target = cds.model.definitions["AdminService.Incidents.attachments"]
+    const attachmentId = cds.utils.uuid()
+
+    jest.spyOn(cds.db, "run").mockResolvedValue({
+      status: "Infected",
+      lastScan: new Date().toISOString(),
+      url: null,
+    })
+
+    const req = {
+      target,
+      data: { ID: attachmentId },
+      req: {
+        url: "/odata/v4/admin/Incidents/attachments/content",
+        ip: "127.0.0.1",
+        headers: {},
+      },
+      query: { SELECT: { columns: [] } },
+      params: [{ ID: attachmentId }],
+      reject: jest.fn(),
+    }
+
+    cds.env.requires.attachments = { scan: true }
+
+    await require("../../lib/generic-handlers").validateAttachment(req)
     expect(req.reject).toHaveBeenCalledWith(
       403,
       "UnableToDownloadAttachmentScanStatusNotClean",
