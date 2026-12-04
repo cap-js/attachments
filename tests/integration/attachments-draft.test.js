@@ -1877,14 +1877,11 @@ describe("Tests for uploading/deleting attachments through API calls", () => {
     )
     expect(resultResponse.status).toEqual(200)
 
-    try {
-      await waitForDeletion(attachmentResponse.data.value[0].url)
-      throw new Error("Expected waitForDeletion to time out, but it resolved")
-    } catch (error) {
-      expect(error.message.startsWith("Timeout waiting for deletion")).toEqual(
-        true,
-      )
-    }
+    // Assert the PATCH triggered no outbox activity (no deletion queued)
+    const { messagesAmount } = await SELECT.one
+      .from("cds.outbox.Messages")
+      .columns("count(1) as messagesAmount")
+    expect(Number(messagesAmount)).toEqual(0)
 
     const contentAfterActiveUpdate = await GET(
       `odata/v4/processor/Incidents(ID=${incidentID},IsActiveEntity=true)/attachments(up__ID=${incidentID},ID=${sampleDocID},IsActiveEntity=true)/content`,
