@@ -1869,19 +1869,25 @@ describe("Tests for uploading/deleting attachments through API calls", () => {
     expect(contentResponse.status).toEqual(200)
     expect(contentResponse.data).toBeTruthy()
 
-    const resultResponse = await PATCH(
-      `odata/v4/processor/Incidents(ID=${incidentID},IsActiveEntity=true)`,
-      {
-        status_code: "N",
-      },
-    )
-    expect(resultResponse.status).toEqual(200)
-
-    // Assert the PATCH triggered no outbox activity (no deletion queued)
-    const { messagesAmount } = await SELECT.one
-      .from("cds.outbox.Messages")
-      .columns("count(1) as messagesAmount")
-    expect(Number(messagesAmount)).toEqual(0)
+    const attachmentsSrv = await cds.connect.to("attachments")
+    const deletedUrls = []
+    let spyActive = true
+    attachmentsSrv.on("DeleteAttachment", (req) => {
+      if (spyActive) deletedUrls.push(req.data?.url)
+    })
+    try {
+      const resultResponse = await PATCH(
+        `odata/v4/processor/Incidents(ID=${incidentID},IsActiveEntity=true)`,
+        { status_code: "N" },
+      )
+      expect(resultResponse.status).toEqual(200)
+      // Drain the outbox so any DeleteAttachment events triggered by the PATCH are dispatched
+      await cds.flush()
+      // Assert the PATCH did not trigger a DeleteAttachment for this attachment
+      expect(deletedUrls).not.toContain(attachmentResponse.data.value[0].url)
+    } finally {
+      spyActive = false
+    }
 
     const contentAfterActiveUpdate = await GET(
       `odata/v4/processor/Incidents(ID=${incidentID},IsActiveEntity=true)/attachments(up__ID=${incidentID},ID=${sampleDocID},IsActiveEntity=true)/content`,
