@@ -72,9 +72,9 @@ Make sure `tests/incidents-app/package.json` has the SQLite db configured for th
 Then bind the required BTP services and run the tests via `cds bind --exec` so the bound credentials are injected:
 
 ```sh
-cds bind --profile hybrid <object-store-instance>    # binds your BTP Object Store instance
-cds bind --profile hybrid <malware-scanner-instance> # binds your BTP Malware Scanning Service instance
-cds bind --profile hybrid --exec -- npx jest --runInBand
+cds bind objectStore --to <object-store-instance> --for hybrid
+cds bind malwareScanner --to <malware-scanner-instance> --for hybrid
+cds bind --exec --profile hybrid -- npx jest --runInBand
 ```
 
 ### Using real BTP services via `cds bind` (HANA database)
