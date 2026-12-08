@@ -1,30 +1,34 @@
-const registeredHandlers = {}
-
-jest.mock("@sap/cds", () => {
-  const actual = jest.requireActual("@sap/cds")
-  const originalOn = actual.on.bind(actual)
-  actual.on = jest.fn((event, fn) => {
-    if (event === "served" || event === "listening") {
-      registeredHandlers[event] = fn
-    }
-    return originalOn(event, fn)
-  })
-  return actual
-})
+const cds = require("@sap/cds")
 
 describe("mtx/server.js - handler registration on served vs listening", () => {
+  let onSpy, servedHandler, originalRequires, originalCdsEnv
+
   beforeAll(() => {
+    originalCdsEnv = process.env.CDS_ENV
     process.env.CDS_ENV = "mtx-sidecar"
+    originalRequires = cds.env.requires
+    onSpy = jest.spyOn(cds, "on")
     require("../../lib/mtx/server")
+    servedHandler = onSpy.mock.calls.find(([event]) => event === "served")?.[1]
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+    cds.env.requires = originalRequires
+  })
+
+  afterAll(() => {
+    if (servedHandler) cds.removeListener("served", servedHandler)
+    if (originalCdsEnv === undefined) delete process.env.CDS_ENV
+    else process.env.CDS_ENV = originalCdsEnv
   })
 
   it("registers its handler on 'served', not 'listening'", () => {
-    expect(registeredHandlers["served"]).toBeDefined()
-    expect(registeredHandlers["listening"]).toBeUndefined()
+    expect(onSpy).toHaveBeenCalledWith("served", expect.any(Function))
+    expect(onSpy).not.toHaveBeenCalledWith("listening", expect.any(Function))
   })
 
-  it("registers subscribe and unsubscribe handlers when the served callback runs", async () => {
-    const cds = require("@sap/cds")
+  it("registers subscribe and unsubscribe handlers when served is emitted", async () => {
     const afterCalls = []
 
     cds.env.requires = {
@@ -35,13 +39,9 @@ describe("mtx/server.js - handler registration on served vs listening", () => {
       .spyOn(cds.connect, "to")
       .mockResolvedValue({ after: (event) => afterCalls.push(event) })
 
-    await registeredHandlers["served"]()
+    await cds.emit("served", cds.services)
 
     expect(afterCalls).toContain("subscribe")
     expect(afterCalls).toContain("unsubscribe")
-
-    jest.restoreAllMocks()
-    delete process.env.CDS_ENV
-    delete cds.env.requires.attachments
   })
 })
