@@ -4,12 +4,18 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [Unreleased]
+
+### Fixed
+
+- Downloading or rescanning a metadata-only attachment (POST created but content not yet uploaded) now correctly returns 404 instead of triggering a rescan with a misleading 202 response.
+- Programmatic attachment imports that include file content no longer fail with a duplicate-key error on HANA.
+
 ## Version 4.0.1 - 2026-11-16
 
 ### Fixed
 
 - Malware-scan-status gate bypassed by `/content/$value`: `validateAttachment` now recognises the OData `/$value` suffix as a content request and enforces scan policy accordingly. The `getScanInfo` prefix extraction is also corrected for `/$value` URLs (CWE-184).
-- Downloading or rescanning a metadata-only attachment (POST created but content not yet uploaded) now correctly returns 404 instead of triggering a rescan with a misleading 202 response.
 - Fixed test suite broken by `https-proxy-agent` and `http-proxy-agent` switching to ESM-only in v7+. Jest's CJS runtime cannot `require()` ESM modules, and both packages are pulled in transitively by `@azure/storage-blob` → `@typespec/ts-http-runtime`. Both packages are now stubbed globally via `moduleNameMapper` in `jest.config.js` so Jest never attempts to load their ESM entry points.
 - Increased `waitForDeletion` and `waitForMalwareDeletion` test helper timeouts from 30 s to 120 s to prevent flaky test failures when the malware scan service is slow under load.
 - Document required object-store provider dependencies, as they are not provided automatically anymore since [v4.0.0](https://github.com/cap-js/attachments/releases/tag/v4.0.0).
@@ -29,12 +35,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 ### Fixed
 
 - Attachments are now served with `Content-Disposition: attachment` by default with inline being a toggle
-
-## Version 3.13.5 - [Unreleased]
-
-### Fixed
-
-- Programmatic attachment imports that include file content no longer fail with a duplicate-key error on HANA.
 
 ## Version 3.13.4 - 2026-07-31
 
