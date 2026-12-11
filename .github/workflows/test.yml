@@ -55,8 +55,12 @@ jobs:
         hyperscaler: [AWS, AZURE, GCP]
         scanner-auth: [basic, mtls]
     steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Integration tests (HANA)
-        uses: cap-js/attachments/.github/actions/integration-tests@main
+        uses: ./.github/actions/integration-tests
         with:
           CF_API: ${{ vars[format('CF_API_{0}', matrix.hyperscaler)] }}
           CF_USER_ORIGIN: ${{ vars['CF_USER_ORIGIN'] }}
