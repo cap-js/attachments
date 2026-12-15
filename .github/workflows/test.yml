@@ -60,7 +60,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Integration tests (HANA)
-        uses: ./.github/actions/integration-tests
+        uses: $/.github/actions/integration-tests@main
         with:
           CF_API: ${{ secrets[format('CF_API_{0}', matrix.hyperscaler)] }}
           CF_USER_ORIGIN: ${{ secrets['CF_USER_ORIGIN'] }}
