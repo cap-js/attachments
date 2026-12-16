@@ -1280,6 +1280,16 @@ describe("Tests for inline single attachment in non-draft mode", () => {
     expect(await deletion).toBe(true)
   })
 
+  it("Should strip myAttachment_url supplied by the user on POST", async () => {
+    const maliciousUrl = "malicious-inline-url"
+    const { data: entity } = await POST("/odata/v4/admin/SingleAttachment", {
+      name: "Inline URL strip test",
+      myAttachment_filename: "test.txt",
+      myAttachment_url: maliciousUrl,
+    })
+    expect(entity.myAttachment_url).not.toBe(maliciousUrl)
+  })
+
   it("Should return 403 when content is in Scanning status (non-draft)", async () => {
     const { data: entity } = await POST("/odata/v4/admin/SingleAttachment", {
       name: "Non-draft scanning status test",
