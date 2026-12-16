@@ -16,7 +16,6 @@ permissions:
 
 jobs:
   integration-tests:
-    if: github.event_name == 'merge_group' # run only for merge_group!
     runs-on: ubuntu-latest
     permissions:
       contents: read
