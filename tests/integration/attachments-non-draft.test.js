@@ -750,6 +750,27 @@ describe("Tests for uploading/deleting and fetching attachments through API call
     expect(spy).not.toHaveBeenCalled()
   })
 
+  it("Should strip url field from deeply nested attachments on deep insert", async () => {
+    const maliciousUrl = "malicious-deep-url"
+    const { data: incident } = await POST("/odata/v4/admin/Incidents", {
+      title: "Deep URL Strip Test",
+      conversation: [
+        {
+          message: "note",
+          attachments: [{ filename: "test.pdf", url: maliciousUrl }],
+        },
+      ],
+    })
+
+    const convID = incident.conversation[0].ID
+    const attID = incident.conversation[0].attachments[0].ID
+    const response = await GET(
+      `/odata/v4/admin/Incidents(ID=${incident.ID})/conversation(ID=${convID})/attachments(up__ID=${convID},ID=${attID})`,
+    )
+    expect(response.status).toBe(200)
+    expect(response.data.url).not.toBe(maliciousUrl)
+  })
+
   it("Should handle duplicate filenames on deep insert", async () => {
     const incidentID = cds.utils.uuid()
     const { data: incident } = await POST("/odata/v4/admin/Incidents", {
