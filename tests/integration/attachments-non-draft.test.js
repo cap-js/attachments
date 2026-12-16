@@ -1280,6 +1280,37 @@ describe("Tests for inline single attachment in non-draft mode", () => {
     expect(await deletion).toBe(true)
   })
 
+  it("Should create a SingleAttachment with content and metadata in a single POST", async () => {
+    const fileContent = "single request inline content"
+    const fileContentB64 = Buffer.from(fileContent).toString("base64")
+
+    const { data: entity } = await POST("/odata/v4/admin/SingleAttachment", {
+      name: "My Single Attachment",
+      myAttachment_filename: "hello.txt",
+      myAttachment_content: fileContentB64,
+    })
+    expect(entity.ID).toBeDefined()
+    expect(entity.myAttachment_url).toBeTruthy()
+    expect(entity.myAttachment_content).toBeUndefined()
+
+    const db = await cds.connect.to("db")
+    await db.run(
+      UPDATE("sap.capire.incidents.SingleAttachment")
+        .set({
+          myAttachment_status: "Clean",
+          myAttachment_lastScan: new Date().toISOString(),
+        })
+        .where({ ID: entity.ID }),
+    )
+
+    const getRes = await GET(
+      `/odata/v4/admin/SingleAttachment(ID=${entity.ID})/myAttachment_content`,
+      { responseType: "arraybuffer" },
+    )
+    expect(getRes.status).toEqual(200)
+    expect(getRes.data).toEqual(Buffer.from(fileContent))
+  })
+
   it("Should strip myAttachment_url supplied by the user on POST", async () => {
     const maliciousUrl = "malicious-inline-url"
     const { data: entity } = await POST("/odata/v4/admin/SingleAttachment", {
