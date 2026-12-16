@@ -1,0 +1,42 @@
+# This workflow triggers the .github/actions/integration-tests action, which
+# creates service instances in Cloud Foundry, binds them and run tests against them.
+name: Integration Tests
+
+on:
+  # This privileged integration tests workflow must only run once reviewed and added to the merge queue.
+  merge_group:
+    branches: [main]
+  # All jobs SKIPPED for pull_request. We have this trigger to make the workflow provide the required check in the pull request.
+  pull_request:
+    branches: [main]
+    types: [reopened, synchronize, opened]
+
+permissions:
+  contents: read
+
+jobs:
+  integration-tests:
+    if: github.event_name == 'merge_group' # run only for merge_group!
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    name: Integration Tests on Node.js ${{ matrix['node-version'] }} with ${{ matrix.hyperscaler }} and ${{ matrix['scanner-auth'] }} scanner auth
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22.x, 24.x]
+        hyperscaler: [AWS, AZURE, GCP]
+        scanner-auth: [basic, mtls]
+    steps:
+      - name: Integration tests (HANA)
+        uses: $/.github/actions/integration-tests
+        with:
+          CF_API: ${{ vars[format('CF_API_{0}', matrix.hyperscaler)] }}
+          CF_USER_ORIGIN: ${{ vars['CF_USER_ORIGIN'] }}
+          CIS_ISSUER_URI: ${{ vars['CIS_ISSUER_URI'] }}
+          CF_ORG: ${{ vars[format('CF_ORG_{0}', matrix.hyperscaler)] }}
+          CF_SPACE: ${{ vars[format('CF_SPACE_{0}', matrix.hyperscaler)] }}
+          OBJECT_STORE_KIND: ${{ vars[format('OBJECT_STORE_KIND_{0}', matrix.hyperscaler)] }}
+          NODE_VERSION: ${{ matrix.node-version }}
+          SCANNER_AUTH: ${{ matrix.scanner-auth }}
