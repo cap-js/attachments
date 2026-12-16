@@ -769,6 +769,23 @@ describe("Tests for uploading/deleting and fetching attachments through API call
     )
     expect(response.status).toBe(200)
     expect(response.data.url).not.toBe(maliciousUrl)
+    expect(response.data.url).toBeTruthy()
+  })
+
+  it("Should strip url field from attachment on PATCH", async () => {
+    const maliciousUrl = "malicious-patch-url"
+    const incidentID = await newIncident(POST, "admin")
+    const { data: attachment } = await POST(
+      `/odata/v4/admin/Incidents(${incidentID})/attachments`,
+      { filename: "test.pdf" },
+    )
+
+    const { data: patched } = await PATCH(
+      `/odata/v4/admin/Incidents(${incidentID})/attachments(up__ID=${incidentID},ID=${attachment.ID})`,
+      { url: maliciousUrl },
+    )
+    expect(patched.url).not.toBe(maliciousUrl)
+    expect(patched.url).toBeTruthy()
   })
 
   it("Should handle duplicate filenames on deep insert", async () => {
@@ -1319,6 +1336,36 @@ describe("Tests for inline single attachment in non-draft mode", () => {
       myAttachment_url: maliciousUrl,
     })
     expect(entity.myAttachment_url).not.toBe(maliciousUrl)
+    // no content uploaded, so no url is generated
+    expect(entity.myAttachment_url).toBeFalsy()
+  })
+
+  it("Should strip myAttachment_url supplied by the user on POST with content", async () => {
+    const maliciousUrl = "malicious-inline-url-with-content"
+    const { data: entity } = await POST("/odata/v4/admin/SingleAttachment", {
+      name: "Inline URL strip test with content",
+      myAttachment_filename: "test.txt",
+      myAttachment_url: maliciousUrl,
+      myAttachment_content: Buffer.from("some content").toString("base64"),
+    })
+    expect(entity.myAttachment_url).not.toBe(maliciousUrl)
+    expect(entity.myAttachment_url).toBeTruthy()
+  })
+
+  it("Should strip myAttachment_url supplied by the user on PATCH", async () => {
+    const maliciousUrl = "malicious-inline-url-patch"
+    const { data: entity } = await POST("/odata/v4/admin/SingleAttachment", {
+      name: "Inline URL strip PATCH test",
+      myAttachment_filename: "test.txt",
+    })
+
+    const { data: patched } = await PATCH(
+      `/odata/v4/admin/SingleAttachment(ID=${entity.ID})`,
+      { myAttachment_url: maliciousUrl },
+    )
+    expect(patched.myAttachment_url).not.toBe(maliciousUrl)
+    // no content uploaded, so no url is generated
+    expect(patched.myAttachment_url).toBeFalsy()
   })
 
   it("Should return 403 when content is in Scanning status (non-draft)", async () => {
