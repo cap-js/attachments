@@ -768,8 +768,8 @@ describe("Tests for uploading/deleting and fetching attachments through API call
       `/odata/v4/admin/Incidents(ID=${incident.ID})/conversation(ID=${convID})/attachments(up__ID=${convID},ID=${attID})`,
     )
     expect(response.status).toBe(200)
-    expect(response.data.url).not.toBe(maliciousUrl)
-    expect(response.data.url).toBeTruthy()
+    // no content uploaded, so no url is generated
+    expect(response.data.url).toBeFalsy()
   })
 
   it("Should strip url field from attachment on PATCH", async () => {
@@ -784,8 +784,8 @@ describe("Tests for uploading/deleting and fetching attachments through API call
       `/odata/v4/admin/Incidents(${incidentID})/attachments(up__ID=${incidentID},ID=${attachment.ID})`,
       { url: maliciousUrl },
     )
-    expect(patched.url).not.toBe(maliciousUrl)
-    expect(patched.url).toBeTruthy()
+    // no content uploaded, so no url is generated
+    expect(patched.url).toBeFalsy()
   })
 
   it("Should handle duplicate filenames on deep insert", async () => {
@@ -1335,7 +1335,6 @@ describe("Tests for inline single attachment in non-draft mode", () => {
       myAttachment_filename: "test.txt",
       myAttachment_url: maliciousUrl,
     })
-    expect(entity.myAttachment_url).not.toBe(maliciousUrl)
     // no content uploaded, so no url is generated
     expect(entity.myAttachment_url).toBeFalsy()
   })
@@ -1363,7 +1362,6 @@ describe("Tests for inline single attachment in non-draft mode", () => {
       `/odata/v4/admin/SingleAttachment(ID=${entity.ID})`,
       { myAttachment_url: maliciousUrl },
     )
-    expect(patched.myAttachment_url).not.toBe(maliciousUrl)
     // no content uploaded, so no url is generated
     expect(patched.myAttachment_url).toBeFalsy()
   })

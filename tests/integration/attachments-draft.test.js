@@ -1585,8 +1585,8 @@ describe("Tests for uploading/deleting attachments through API calls", () => {
       `odata/v4/processor/Test(ID=${testID},IsActiveEntity=false)/attachments(up__ID=${testID},ID=${res.data.ID},IsActiveEntity=false)`,
     )
     expect(getRes.status).toBe(200)
-    expect(getRes.data.url).not.toBe(maliciousUrl)
-    expect(getRes.data.url).toBeTruthy()
+    // no content uploaded, so no url is generated
+    expect(getRes.data.url).toBeFalsy()
 
     // Try to PATCH the url
     const newMaliciousUrl = "malicious-patch-key"
@@ -1599,9 +1599,8 @@ describe("Tests for uploading/deleting attachments through API calls", () => {
       `odata/v4/processor/Test(ID=${testID},IsActiveEntity=false)/attachments(up__ID=${testID},ID=${res.data.ID},IsActiveEntity=false)`,
     )
     expect(getRes2.status).toBe(200)
-    expect(getRes2.data.url).not.toBe(newMaliciousUrl)
-    expect(getRes2.data.url).not.toBe(maliciousUrl)
-    expect(getRes2.data.url).toBeTruthy()
+    // no content uploaded, so no url is generated
+    expect(getRes2.data.url).toBeFalsy()
   })
 
   // prettier-ignore

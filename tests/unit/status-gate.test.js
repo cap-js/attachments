@@ -49,6 +49,13 @@ describe("scan-status gate for /content and /content/$value", () => {
     const target = cds.model.definitions["AdminService.Incidents.attachments"]
     const attachmentId = cds.utils.uuid()
 
+    await INSERT.into(target).entries({
+      up__ID: cds.utils.uuid(),
+      ID: attachmentId,
+      filename: "test.pdf",
+      url: cds.utils.uuid(), // object store key; content lives in object store, not DB
+    })
+
     attachmentsSvc.getStatus = jest.fn().mockResolvedValue({
       status: "Infected",
       lastScan: new Date().toISOString(),
