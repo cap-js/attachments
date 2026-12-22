@@ -78,6 +78,14 @@ async function waitForScanStatus(status, attachmentID) {
   ])
 }
 
+/**
+ * Waits for an attachment service event that satisfies the given match function.
+ * Rejects with a timeout error if the event is not received within 30 seconds.
+ * @param {string} event - The event name to listen for
+ * @param {function} match - Predicate called with the event request; resolves when it returns true
+ * @param {string} timeoutMsg - Error message used when the timeout expires
+ * @returns {Promise<boolean>} - Resolves to true when a matching event is received
+ */
 async function waitForAttachmentEvent(event, match, timeoutMsg) {
   const AttachmentsSrv = await cds.connect.to("attachments")
   return new Promise((resolve, reject) => {
@@ -97,6 +105,11 @@ async function waitForAttachmentEvent(event, match, timeoutMsg) {
   })
 }
 
+/**
+ * Waits for a DeleteAttachment event for the given object-store URL.
+ * @param {string} attachmentID - The object-store URL of the attachment to watch for deletion
+ * @returns {Promise<boolean>} - Resolves to true when the deletion event is received
+ */
 function waitForDeletion(attachmentID) {
   return waitForAttachmentEvent(
     "DeleteAttachment",
@@ -105,6 +118,11 @@ function waitForDeletion(attachmentID) {
   )
 }
 
+/**
+ * Waits for a DeleteInfectedAttachment event for the given attachment ID.
+ * @param {string} attachmentID - The ID of the infected attachment to watch for deletion
+ * @returns {Promise<boolean>} - Resolves to true when the deletion event is received
+ */
 function waitForMalwareDeletion(attachmentID) {
   return waitForAttachmentEvent(
     "DeleteInfectedAttachment",
