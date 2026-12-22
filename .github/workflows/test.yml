@@ -36,8 +36,9 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node-version }}
+          package-manager-cache: false
       - run: npm i -g @sap/cds-dk
-      - run: npm i
+      - run: npm ci
       - run: npm run test
 
   integration-tests:
@@ -97,8 +98,9 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix['node-version'] }}
+          package-manager-cache: false
       - run: npm i -g @sap/cds-dk
-      - run: npm i
+      - run: npm ci
       - name: Deploy to Postgres
         run: npm run deploy:postgres
       - name: Integration tests (Postgres)
