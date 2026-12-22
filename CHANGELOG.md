@@ -4,7 +4,11 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
-## [Unreleased]
+## [4.0.2] - 2026-12-17
+
+### Fixed
+
+- Client-supplied `url` fields are now stripped on all nesting levels (e.g. `Incidents → conversation → attachments`). Previously the guard used a reference equality check (`req?.data === data`) that only matched the top-level request data, allowing injected `url` values to pass through unchecked in nested compositions.
 
 ## [4.0.1] - 2026-11-16
 
