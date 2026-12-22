@@ -1861,6 +1861,13 @@ describe("Tests for uploading/deleting attachments through API calls", () => {
     expect(attachmentResponse.data.value.length).toEqual(1)
     sampleDocID = attachmentResponse.data.value[0].ID
 
+    // url is @UI.Hidden and absent from list responses — fetch the single entity to get it
+    const { data: attachmentEntity } = await GET(
+      `odata/v4/processor/Incidents(ID=${incidentID},IsActiveEntity=true)/attachments(up__ID=${incidentID},ID=${sampleDocID},IsActiveEntity=true)`,
+    )
+    const attachmentUrl = attachmentEntity.url
+    expect(attachmentUrl).toBeTruthy()
+
     await scanCleanWaiter
 
     const contentResponse = await GET(
@@ -1884,7 +1891,7 @@ describe("Tests for uploading/deleting attachments through API calls", () => {
       // Drain the outbox so any DeleteAttachment events triggered by the PATCH are dispatched
       await cds.flush()
       // Assert the PATCH did not trigger a DeleteAttachment for this attachment
-      expect(deletedUrls).not.toContain(attachmentResponse.data.value[0].url)
+      expect(deletedUrls).not.toContain(attachmentUrl)
     } finally {
       spyActive = false
     }
