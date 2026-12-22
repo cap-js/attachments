@@ -17,6 +17,15 @@ let spawnCallback
 let originalSpawn
 let originalTx
 
+async function insertAttachmentRow(target, attachmentId) {
+  await INSERT.into(target).entries({
+    up__ID: cds.utils.uuid(),
+    ID: attachmentId,
+    filename: "test.pdf",
+    url: cds.utils.uuid(), // object store key; content lives in object store, not DB
+  })
+}
+
 beforeEach(() => {
   jest.restoreAllMocks()
 
@@ -347,6 +356,7 @@ describe("AttachmentDownloadRejected event", () => {
     })
 
     const attachmentId = cds.utils.uuid()
+    await insertAttachmentRow(target, attachmentId)
     const req = {
       target,
       data: { ID: attachmentId },
@@ -387,6 +397,7 @@ describe("AttachmentDownloadRejected event", () => {
     })
 
     const attachmentId = cds.utils.uuid()
+    await insertAttachmentRow(target, attachmentId)
     const req = {
       target,
       data: { ID: attachmentId },
@@ -415,6 +426,7 @@ describe("AttachmentDownloadRejected event", () => {
     })
 
     const attachmentId = cds.utils.uuid()
+    await insertAttachmentRow(target, attachmentId)
     const req = {
       target,
       data: { ID: attachmentId },
@@ -446,6 +458,7 @@ describe("AttachmentDownloadRejected event", () => {
     })
 
     const attachmentId = cds.utils.uuid()
+    await insertAttachmentRow(target, attachmentId)
     const req = {
       target,
       data: { ID: attachmentId },
@@ -479,6 +492,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
     })
 
     const attachmentId = cds.utils.uuid()
+    await insertAttachmentRow(target, attachmentId)
     const req = {
       target,
       data: { ID: attachmentId },
@@ -512,6 +526,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
     })
 
     const attachmentId = cds.utils.uuid()
+    await insertAttachmentRow(target, attachmentId)
     const req = {
       target,
       data: { ID: attachmentId },
@@ -539,6 +554,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
     })
 
     const attachmentId = cds.utils.uuid()
+    await insertAttachmentRow(target, attachmentId)
     const req = {
       target,
       data: { ID: attachmentId },
@@ -585,6 +601,7 @@ describe("Rescan triggered for Unscanned attachment", () => {
     })
 
     const attachmentId = cds.utils.uuid()
+    await insertAttachmentRow(target, attachmentId)
     const req = {
       target,
       data: { ID: attachmentId },
