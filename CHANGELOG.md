@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 ### Fixed
 
 - Client-supplied `url` fields are now stripped on all nesting levels (e.g. `Incidents → conversation → attachments`). Previously the guard used a reference equality check (`req?.data === data`) that only matched the top-level request data, allowing injected `url` values to pass through unchecked in nested compositions.
+- Fixed an uncaught `TypeError` due to a utility function not always returning an array value (https://github.com/cap-js/attachments/issues/536).
 
 ## Version 4.0.1 - 2026-11-16
 
