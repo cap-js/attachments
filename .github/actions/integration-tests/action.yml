@@ -48,7 +48,7 @@ runs:
 
     - run: npm i -g @sap/cds-dk
       shell: bash
-    - run: npm i
+    - run: npm ci
       shell: bash
     - name: Set node env for HANA
       run: echo "NODE_VERSION_HANA=$(echo ${{ inputs.NODE_VERSION }} | tr . _)" >> $GITHUB_ENV
