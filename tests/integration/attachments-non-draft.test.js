@@ -768,8 +768,8 @@ describe("Tests for uploading/deleting and fetching attachments through API call
       `/odata/v4/admin/Incidents(ID=${incident.ID})/conversation(ID=${convID})/attachments(up__ID=${convID},ID=${attID})`,
     )
     expect(response.status).toBe(200)
-    expect(response.data.url).not.toBe(maliciousUrl)
-    expect(response.data.url).toBeTruthy()
+    // no content uploaded, so no url is generated
+    expect(response.data.url).toBeFalsy()
   })
 
   it("Should strip url field from attachment on PATCH", async () => {
@@ -784,8 +784,8 @@ describe("Tests for uploading/deleting and fetching attachments through API call
       `/odata/v4/admin/Incidents(${incidentID})/attachments(up__ID=${incidentID},ID=${attachment.ID})`,
       { url: maliciousUrl },
     )
-    expect(patched.url).not.toBe(maliciousUrl)
-    expect(patched.url).toBeTruthy()
+    // no content uploaded, so no url is generated
+    expect(patched.url).toBeFalsy()
   })
 
   it("Should handle duplicate filenames on deep insert", async () => {
@@ -1335,7 +1335,6 @@ describe("Tests for inline single attachment in non-draft mode", () => {
       myAttachment_filename: "test.txt",
       myAttachment_url: maliciousUrl,
     })
-    expect(entity.myAttachment_url).not.toBe(maliciousUrl)
     // no content uploaded, so no url is generated
     expect(entity.myAttachment_url).toBeFalsy()
   })
@@ -1363,7 +1362,6 @@ describe("Tests for inline single attachment in non-draft mode", () => {
       `/odata/v4/admin/SingleAttachment(ID=${entity.ID})`,
       { myAttachment_url: maliciousUrl },
     )
-    expect(patched.myAttachment_url).not.toBe(maliciousUrl)
     // no content uploaded, so no url is generated
     expect(patched.myAttachment_url).toBeFalsy()
   })
@@ -1401,6 +1399,80 @@ describe("Tests for inline single attachment in non-draft mode", () => {
     expect(expectedError?.status ?? expectedError?.response?.status).toEqual(
       403,
     )
+  })
+})
+
+describe("Downloading attachment content that was never uploaded", () => {
+  it("Should return 404 for composite attachment (non-nested) with no content uploaded", async () => {
+    // run-non-nested.sh: create incident + attachment metadata, skip the PUT, then GET /content
+    const incidentID = await newIncident(POST, "admin")
+    const { data: attachment } = await POST(
+      `/odata/v4/admin/Incidents(${incidentID})/attachments`,
+      { filename: "image.png" },
+      { headers: { "Content-Type": "application/json" } },
+    )
+    const attachmentID = attachment.ID
+
+    let error
+    await GET(
+      `/odata/v4/admin/Incidents(ID=${incidentID})/attachments(up__ID=${incidentID},ID=${attachmentID})/content`,
+    ).catch((e) => {
+      error = e.response ?? e
+    })
+
+    expect(error?.status ?? error?.response?.status).toEqual(404)
+    expect(
+      error?.data?.error?.message ?? error?.response?.data?.error?.message,
+    ).toBe("No content has been uploaded for this attachment.")
+  })
+
+  it("Should return 404 for inline single attachment (non-draft) with no content uploaded", async () => {
+    // run-inline.sh: create SingleAttachment with filename only, skip the PUT, then GET /myAttachment_content
+    const { data: entity } = await POST("/odata/v4/admin/SingleAttachment", {
+      name: "My Single Attachment",
+      myAttachment_filename: "image.png",
+    })
+
+    let error
+    await GET(
+      `/odata/v4/admin/SingleAttachment(ID=${entity.ID})/myAttachment_content`,
+    ).catch((e) => {
+      error = e.response ?? e
+    })
+
+    expect(error?.status ?? error?.response?.status).toEqual(404)
+    expect(
+      error?.data?.error?.message ?? error?.response?.data?.error?.message,
+    ).toBe("No content has been uploaded for this attachment.")
+  })
+
+  it("Should return 404 for nested composite attachment with no content uploaded", async () => {
+    // run-nested-content-later.sh: create incident with conversation+attachment in one POST, skip the PUT, then GET /content
+    const { data: incident } = await POST("/odata/v4/admin/Incidents", {
+      title: "My Incident",
+      conversation: [
+        {
+          message: "Initial note",
+          attachments: [{ filename: "image.png" }],
+        },
+      ],
+    })
+
+    const incidentID = incident.ID
+    const convID = incident.conversation[0].ID
+    const attID = incident.conversation[0].attachments[0].ID
+
+    let error
+    await GET(
+      `/odata/v4/admin/Incidents(ID=${incidentID})/conversation(ID=${convID})/attachments(up__ID=${convID},ID=${attID})/content`,
+    ).catch((e) => {
+      error = e.response ?? e
+    })
+
+    expect(error?.status ?? error?.response?.status).toEqual(404)
+    expect(
+      error?.data?.error?.message ?? error?.response?.data?.error?.message,
+    ).toBe("No content has been uploaded for this attachment.")
   })
 })
 
