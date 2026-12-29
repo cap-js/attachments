@@ -79,70 +79,56 @@ async function waitForScanStatus(status, attachmentID) {
 }
 
 /**
- * Waits for deletion of attachment with given ID
- * @param {string} attachmentID - The attachment ID to wait for deletion
- * @returns {Promise<boolean>} - Resolves to true when deletion is detected
+ * Waits for an attachment service event that satisfies the given match function.
+ * Rejects with a timeout error if the event is not received within 30 seconds.
+ * @param {string} event - The event name to listen for
+ * @param {function} match - Predicate called with the event request; resolves when it returns true
+ * @param {string} timeoutMsg - Error message used when the timeout expires
+ * @returns {Promise<boolean>} - Resolves to true when a matching event is received
  */
-async function waitForDeletion(attachmentID) {
+async function waitForAttachmentEvent(event, match, timeoutMsg) {
   const AttachmentsSrv = await cds.connect.to("attachments")
-  return Promise.race([
-    new Promise((resolve) => {
-      let resolved = false
-      const handler = (req) => {
-        if (resolved) return
-
-        if (req.data?.url == attachmentID) {
-          resolved = true
-          resolve(true)
-        }
+  return new Promise((resolve, reject) => {
+    let done = false
+    const timer = setTimeout(() => {
+      done = true
+      reject(new Error(timeoutMsg))
+    }, 30000)
+    const handler = (req) => {
+      if (!done && match(req)) {
+        done = true
+        clearTimeout(timer)
+        resolve(true)
       }
-      AttachmentsSrv.on("DeleteAttachment", handler)
-    }),
-    // original timeout was 30000, reduce once tests work reliably again
-    delay(120000).then(async () => {
-      const { messagesAmount } = await SELECT.one
-        .from("cds.outbox.Messages")
-        .columns("count(1) as messagesAmount")
-      throw new Error(
-        `Timeout waiting for deletion of attachment ID: ${attachmentID}. ${messagesAmount} messages in outbox.`,
-      )
-    }),
-  ])
+    }
+    AttachmentsSrv.on(event, handler)
+  })
 }
 
 /**
- * Waits for malware deletion of attachment with given ID
- * @param {string} attachmentID - The attachment ID to wait for deletion
- * @returns {Promise<boolean>} - Resolves to true when deletion is detected
+ * Waits for a DeleteAttachment event for the given object-store URL.
+ * @param {string} attachmentID - The object-store URL of the attachment to watch for deletion
+ * @returns {Promise<boolean>} - Resolves to true when the deletion event is received
  */
-async function waitForMalwareDeletion(attachmentID) {
-  const AttachmentsSrv = await cds.connect.to("attachments")
+function waitForDeletion(attachmentID) {
+  return waitForAttachmentEvent(
+    "DeleteAttachment",
+    (req) => req.data?.url === attachmentID,
+    `Timeout waiting for deletion of attachment ID: ${attachmentID}`,
+  )
+}
 
-  return Promise.race([
-    new Promise((resolve) => {
-      let resolved = false
-      const handler = async (req) => {
-        if (resolved) return
-
-        const { keys } = req.data
-
-        if (keys?.ID == attachmentID) {
-          resolved = true
-          resolve(true)
-        }
-      }
-      AttachmentsSrv.on("DeleteInfectedAttachment", handler)
-    }),
-    // original timeout was 30000, reduce once tests work reliably again
-    delay(120000).then(async () => {
-      const { messagesAmount } = await SELECT.one
-        .from("cds.outbox.Messages")
-        .columns("count(1) as messagesAmount")
-      throw new Error(
-        `Timeout waiting for malware deletion of attachment ID: ${attachmentID}. ${messagesAmount} messages in outbox.`,
-      )
-    }),
-  ])
+/**
+ * Waits for a DeleteInfectedAttachment event for the given attachment ID.
+ * @param {string} attachmentID - The ID of the infected attachment to watch for deletion
+ * @returns {Promise<boolean>} - Resolves to true when the deletion event is received
+ */
+function waitForMalwareDeletion(attachmentID) {
+  return waitForAttachmentEvent(
+    "DeleteInfectedAttachment",
+    (req) => req.data?.keys?.ID === attachmentID,
+    `Timeout waiting for malware deletion of attachment ID: ${attachmentID}`,
+  )
 }
 
 /**
