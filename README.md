@@ -628,11 +628,18 @@ The behavior is enabled by default. To disable it, set `deduplicateFileNames` to
 
 The plugin supports multi-tenancy scenarios, allowing both shared and tenant-specific object store instances.
 
+> [!Note]
+> Starting from version 2.1.0, **separate mode** for object store instances is the default setting for multi-tenancy.
+
 For multi-tenant applications, `@cap-js/attachments` must be included in the dependencies of both the application-level and _mtx/sidecar/package.json_ files.
 
 #### Separate object store instances
 
-To configure a separate object store instance per tenant, set `objectStore.kind` to `"separate"` in both `package.json` files:
+By default, the plugin creates its own object store instance for each tenant during the tenant's subscription.
+
+Separate mode requires a Service Manager instance with the `container` plan bound to the MTX sidecar. The plugin automatically picks it up via its VCAP label `service-manager` — no additional `cds.requires` configuration is needed.
+
+To configure the mode explicitly:
 
 ```json
 "cds": {
@@ -645,8 +652,6 @@ To configure a separate object store instance per tenant, set `objectStore.kind`
   }
 }
 ```
-
-The plugin creates its own object store instance for each tenant during the tenant's subscription.
 
 When the tenant unsubscribes, the object store instance is deleted.
 
