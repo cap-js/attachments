@@ -637,6 +637,22 @@ For multi-tenant applications, `@cap-js/attachments` must be included in the dep
 
 By default, the plugin creates its own object store instance for each tenant during the tenant's subscription.
 
+Separate mode requires a Service Manager instance with the `container` plan bound to the MTX sidecar. The plugin automatically picks it up via its VCAP label `service-manager` — no additional `cds.requires` configuration is needed.
+
+To configure the mode explicitly:
+
+```json
+"cds": {
+  "requires": {
+    "attachments": {
+      "objectStore": {
+        "kind": "separate"
+      }
+    }
+  }
+}
+```
+
 When the tenant unsubscribes, the object store instance is deleted.
 
 > [!WARNING]
